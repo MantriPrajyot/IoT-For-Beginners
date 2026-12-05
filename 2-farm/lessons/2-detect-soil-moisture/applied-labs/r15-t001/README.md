@@ -11,7 +11,7 @@ This applied lab extends [Detect soil moisture](../../README.md) with a bounded,
 ## Scope and limitations
 
 - **Simulated / local-only**: Uses in-memory integer fixtures instead of physical Grove hardware, CounterFit, or a real water pump/relay.
-- **Threshold polarity**: This exercise uses the explicit rule `< 300` -> `"on"` and `> 600` -> `"off"` for the 10-bit ADC input range `0..1023`. Real hardware calibration (resistive vs. capacitive sensor direction) is not modeled here.
+- **Threshold polarity**: This exercise uses the explicit rule `< 300` -> `"on"` and `> 600` -> `"off"` for the 10-bit ADC input range `0..1023`. Thresholds `300` and `600` are illustrative teaching values, not calibrated sensor values, and are not tied to the lesson's capacitive/resistive sensor voltage direction.
 - **No timing or cloud integration**: Does not sleep between reads, persist state, or send MQTT/IoT Hub telemetry.
 
 ## Exact invocation and expected output
