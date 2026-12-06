@@ -10,8 +10,17 @@ This applied lab extends [Geofences](../../README.md) with a local-only, inclusi
   - Maximum latitude: `20`
   - Minimum longitude: `70`
   - Maximum longitude: `80`
-- **Inclusive boundaries**: A point lying directly on any edge or corner (such as `(10, 70)` or `(20, 80)`) is classified as `inside`. Using `<=` and `>=` ensures points on the perimeter are not misclassified as `outside`.
+- **Inclusive boundaries (`>=` and `<=`)**: A point lying directly on any edge or corner is classified as `inside`. In Python, `MIN_LAT <= lat <= MAX_LAT and MIN_LON <= lon <= MAX_LON` checks `lat >= 10` and `lat <= 20`, and `lon >= 70` and `lon <= 80`. Because `10 >= 10` and `70 >= 70`, `(10, 70)` equals both inclusive minimum boundaries and is classified as `inside` rather than `outside`.
 - **Input validation**: Valid geographic coordinates must have latitude in `-90..90` and longitude in `-180..180`. Non-numeric values, booleans (`True`/`False`), non-finite numbers, and out-of-range coordinates raise `ValueError` instead of being silently classified as `outside`.
+
+## Fixture cases
+
+The default fixture `[(15, 75), (10, 70), (21, 75), (100, 75)]` covers:
+
+- **Interior valid case**: `(15, 75)` -> `inside`
+- **Minimum-boundary case within this geofence**: `(10, 70)` -> `inside` (both coordinates equal the inclusive minimum boundaries `10` and `70`)
+- **Outside case**: `(21, 75)` -> `outside` (valid latitude `21` exceeds `MAX_LAT = 20`)
+- **Invalid case**: `(100, 75)` -> `rejected` (latitude `100` is outside `-90..90`)
 
 ## Prerequisites and scope limitations
 
