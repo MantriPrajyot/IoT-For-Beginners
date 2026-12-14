@@ -207,9 +207,26 @@ All these types of devices have sensors and/or actuators and talk to the Interne
 
 ## Applied lab - Sensor-message validation (simulated local example)
 
-To see a worked local simulation of validating JSON IoT messages (`device_id`, `timestamp`, numeric `reading`), ordering accepted messages by timestamp, and reporting duplicate or malformed payloads, see [applied-labs/r15-t007](applied-labs/r15-t007/README.md).
+To see how incoming JSON sensor messages (`device_id`, `timestamp`, numeric `reading`) can be validated, deduplicated, and ordered locally without cloud services or physical hardware, see [applied-labs/r15-t003](applied-labs/r15-t003/README.md).
 
-- **Prerequisite tools**: Python 3 standard library only (no physical sensors, MQTT brokers, or cloud services).
+- **Simulated behavior and scope**: Uses local JSON string fixtures and the Python 3 standard library only; no physical IoT device, MQTT broker, or cloud service is used. It compares the direct validation/sorting implementation against a manually prepared expected-result table on the same fixture.
+- **Exact invocation**:
+
+```bash
+python3 1-getting-started/lessons/1-introduction-to-iot/applied-labs/r15-t003/example.py
+```
+
+- **Default fixture summary**:
+  - `A` at timestamps `2` then `1` → accepted and sorted as timestamps `1, 2`
+  - Duplicate `("A", 1)` → rejected (`duplicate`)
+  - String reading `"42"` → rejected (`invalid_reading`)
+  - Direct implementation output matches the expected-result table (`Both approaches match: True`).
+
+## Applied lab - Sensor-message validation worked example (R15-T007)
+
+To see a worked local simulation of validating JSON IoT messages (`device_id`, `timestamp`, numeric `reading`), ordering accepted messages by `(timestamp, device_id)`, and reporting duplicate or malformed payloads, see [applied-labs/r15-t007](applied-labs/r15-t007/README.md).
+
+- **Prerequisite tools**: Python 3 standard library only (local simulation only; no physical hardware, MQTT broker, or cloud services).
 - **Exact invocation from repository root**:
 
 ```bash
