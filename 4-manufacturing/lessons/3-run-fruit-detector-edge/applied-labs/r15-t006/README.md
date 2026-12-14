@@ -36,7 +36,7 @@ Baseline and refactored outputs match: True
 
 ## Run unit tests
 
-The unit test suite contains 12 tests. Run them from the repository root:
+The unit test suite contains 13 tests. Run them from the repository root:
 
 ```bash
 python3 -m unittest discover -s 4-manufacturing/lessons/3-run-fruit-detector-edge/applied-labs/r15-t006 -p "test_*.py"

@@ -84,12 +84,61 @@ class SecurityScenarioRubricTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     example.evaluate_scenario(invalid)  # type: ignore[arg-type]
 
-    def test_baseline_and_refactored_equivalence_on_fixture(self) -> None:
-        baseline = [
-            example.evaluate_scenario_baseline(s) for s in example.DEFAULT_SCENARIOS
+    def test_baseline_and_refactored_equivalence_across_cases(self) -> None:
+        cases = [
+            *example.DEFAULT_SCENARIOS,
+            {
+                "asset": "IoT Edge device camera feed",
+                "threat": "Unencrypted local network traffic exposing fruit images",
+                "control": "Enable TLS encryption for all local prediction requests",
+                "residual_risk": "Compromised endpoint keys require rotation",
+            },
+            {
+                "asset": "Local IoT Edge fruit-detector prediction endpoint",
+                "threat": "Unauthorized endpoint access and unencrypted traffic on local network",
+                "control": "Restrict endpoint with firewall rules and enable TLS encryption",
+                "residual_risk": "Compromised host on VLAN remains a risk",
+            },
+            {
+                "asset": "Local IoT Edge fruit-detector endpoint",
+                "threat": "Unauthorized endpoint access and unencrypted network traffic",
+                "control": "Restrict endpoint access with firewall rules",
+                "residual_risk": "Network traffic could still be intercepted",
+            },
+            {
+                "asset": "IoT Edge device camera feed",
+                "threat": "Unencrypted local network traffic exposing fruit images",
+                "control": "Review system details and audit logs weekly",
+                "residual_risk": "Traffic remains unencrypted",
+            },
+            {
+                "asset": "IoT Edge device",
+                "threat": "Physical theft of factory floor enclosure",
+                "control": "Lock the server rack cabinet",
+                "residual_risk": "Insider key access remains",
+            },
         ]
-        refactored = [example.evaluate_scenario(s) for s in example.DEFAULT_SCENARIOS]
-        self.assertEqual(baseline, refactored)
+        for index, scenario in enumerate(cases):
+            with self.subTest(case_index=index):
+                self.assertEqual(
+                    example.evaluate_scenario_baseline(scenario),
+                    example.evaluate_scenario(scenario),
+                )
+
+    def test_no_matching_threat_category_needs_human_review(self) -> None:
+        scenario = {
+            "asset": "IoT Edge device",
+            "threat": "Physical theft of factory floor enclosure",
+            "control": "Lock the server rack cabinet",
+            "residual_risk": "Insider key access remains",
+        }
+        self.assertEqual(
+            example.evaluate_scenario(scenario),
+            {
+                "status": "needs_human_review",
+                "reasons": ["control_unrelated_to_threat"],
+            },
+        )
 
     def test_partial_word_substring_does_not_match(self) -> None:
         scenario = {

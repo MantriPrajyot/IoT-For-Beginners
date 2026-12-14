@@ -103,14 +103,17 @@ def evaluate_scenario_baseline(scenario: dict[str, Any]) -> dict[str, Any]:
             "reasons": [f"missing_or_empty:{field}" for field in missing_or_empty],
         }
 
-    threat_lower = record["threat"].lower()
-    control_lower = record["control"].lower()
-    aligned = False
-    for threat_keywords, control_keywords in THREAT_CONTROL_CATEGORIES.values():
-        if any(keyword in threat_lower for keyword in threat_keywords):
-            if any(keyword in control_lower for keyword in control_keywords):
-                aligned = True
-                break
+    threat_tokens = set(re.findall(r"[a-z0-9]+", record["threat"].lower()))
+    control_tokens = set(re.findall(r"[a-z0-9]+", record["control"].lower()))
+    matched_control_sets = [
+        control_keywords
+        for threat_keywords, control_keywords in THREAT_CONTROL_CATEGORIES.values()
+        if any(keyword in threat_tokens for keyword in threat_keywords)
+    ]
+    aligned = bool(matched_control_sets) and all(
+        any(keyword in control_tokens for keyword in control_keywords)
+        for control_keywords in matched_control_sets
+    )
 
     if not aligned:
         return {
