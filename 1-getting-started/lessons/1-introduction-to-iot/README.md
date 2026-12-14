@@ -205,6 +205,34 @@ You'd be amazed by just how many IoT devices you have around you. I'm writing th
 
 All these types of devices have sensors and/or actuators and talk to the Internet. I can tell from my phone if my garage door is open, and ask my smart speaker to close it for me. I can even set it to a timer so if it's still open at night, it will close automatically. When my doorbell rings, I can see from my phone who is there wherever I am in the world, and talk to them via a speaker and microphone built into the doorbell. I can monitor my blood glucose, heart rate and sleep patterns, looking for patterns in the data to improve my health. I can control my lights via the cloud, and sit in the dark when my Internet connection goes down.
 
+## Applied lab - Sensor-message validation (simulated local example)
+
+To see a worked local simulation of validating JSON IoT messages (`device_id`, `timestamp`, numeric `reading`), ordering accepted messages by timestamp, and reporting duplicate or malformed payloads, see [applied-labs/r15-t007](applied-labs/r15-t007/README.md).
+
+- **Prerequisite tools**: Python 3 standard library only (no physical sensors, MQTT brokers, or cloud services).
+- **Exact invocation from repository root**:
+
+```bash
+python3 1-getting-started/lessons/1-introduction-to-iot/applied-labs/r15-t007/example.py
+```
+
+- **Mandatory fixture and expected output**:
+  - Inputs:
+    1. `{"device_id": "A", "timestamp": 2, "reading": 25.5}`
+    2. `{"device_id": "A", "timestamp": 1, "reading": 24.0}`
+    3. `{"device_id": "A", "timestamp": 1, "reading": 26.0}`
+    4. `{"device_id": "B", "timestamp": 1, "reading": "hot"}`
+  - Accepted (ordered by `(timestamp, device_id)`):
+    - `{'device_id': 'A', 'timestamp': 1, 'reading': 24.0}`
+    - `{'device_id': 'A', 'timestamp': 2, 'reading': 25.5}`
+  - Duplicate: `reason=duplicate_device_timestamp | raw={"device_id": "A", "timestamp": 1, "reading": 26.0}`
+  - Rejected: `reason=invalid_reading | raw={"device_id": "B", "timestamp": 1, "reading": "hot"}`
+- **Regression tests**:
+
+```bash
+python3 -m unittest discover -s 1-getting-started/lessons/1-introduction-to-iot/applied-labs/r15-t007 -p "test_*.py"
+```
+
 ---
 
 ## 🚀 Challenge
